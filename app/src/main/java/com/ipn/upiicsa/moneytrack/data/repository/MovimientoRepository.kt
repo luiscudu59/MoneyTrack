@@ -23,6 +23,26 @@ class MovimientoRepository(private val dao: MovimientoDao) {
         sincronizarUno(movimiento)
     }
 
+    suspend fun actualizarMovimiento(movimiento: MovimientoEntity) {
+        val actualizado = movimiento.copy(sincronizado = false)
+        dao.actualizarMovimiento(actualizado)
+        sincronizarPendientes()
+    }
+
+    suspend fun eliminarMovimiento(movimiento: MovimientoEntity) {
+        dao.eliminarMovimiento(movimiento)
+        try {
+            FirebaseFirestore.getInstance()
+                .collection("movimientos")
+                .document(movimiento.id)
+                .delete()
+                .await()
+            Log.d("MoneyTrackSync", "Eliminado en Firebase: ${movimiento.id}")
+        } catch (e: Exception) {
+            Log.w("MoneyTrackSync", "Eliminado localmente; pendiente en nube")
+        }
+    }
+
     suspend fun sincronizarPendientes() {
         val pendientes = dao.obtenerNoSincronizados()
         Log.d("MoneyTrackSync", "Sincronizando cola pendiente: ${pendientes.size} registros")

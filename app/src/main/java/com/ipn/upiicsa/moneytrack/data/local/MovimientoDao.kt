@@ -20,4 +20,9 @@ interface MovimientoDao {
 
     @Delete
     suspend fun eliminar(movimiento: MovimientoEntity)
+    @Update
+    suspend fun actualizarMovimiento(movimiento: MovimientoEntity)
+
+    @Delete
+    suspend fun eliminarMovimiento(movimiento: MovimientoEntity)
 }

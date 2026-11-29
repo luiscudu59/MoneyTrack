@@ -118,6 +118,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun eliminarMovimiento(movimiento: MovimientoEntity) {
+        viewModelScope.launch {
+            repository.eliminarMovimiento(movimiento)
+        }
+    }
+
+    fun editarMovimiento(
+        movimiento: MovimientoEntity,
+        nuevoTitulo: String,
+        nuevoMonto: Double,
+        nuevaCategoria: String
+    ) {
+        viewModelScope.launch {
+            val editado = movimiento.copy(
+                titulo = nuevoTitulo.trim(),
+                monto = nuevoMonto,
+                categoria = nuevaCategoria
+            )
+            repository.actualizarMovimiento(editado)
+        }
+    }
+
     fun guardarMovimiento(onGuardadoExitoso: () -> Unit) {
         val titulo = _tituloInput.value.trim()
         val monto = _montoInput.value.toDoubleOrNull()
